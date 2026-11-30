@@ -40,6 +40,8 @@ public sealed class ActivityMapCanvas : Control
     private static ImmutablePen OutlinePen => UiPalette.Pen(MarkerOutline, 1.4);
     private static ImmutablePen WhitePen => UiPalette.Pen(UiPalette.Color("UiMapMarkerEdgeColor"), 1.6, join: PenLineJoin.Round);
     private static StreamGeometry? arrow;
+    private static readonly Geometry ResourceWispPickaxe = Geometry.Parse(
+        "M1,7 C4,1 10,0 15,4 L14,5 C9,3 5,4 1,7 Z M8,5 L10,6 L5,15 L3,14 Z");
     private static readonly Dictionary<(ActivityMapMarkerKind Kind, double Radius), StreamGeometry> MarkerShapes = new();
     private const double LiveZoom = 3.5;
     private const double MinZoom = 0.5;
@@ -879,8 +881,9 @@ public sealed class ActivityMapCanvas : Control
             var light = UiPalette.Brush(color);
             if (wisp.IsResource)
             {
-                var resource = ChartDrawing.Text("R", 11, color, FontWeight.SemiBold);
-                resource.Draw(context, new Point(at.X - resource.Width / 2, at.Y - resource.Height / 2));
+                using var pickaxe = context.PushTransform(Matrix.CreateScale(0.75, 0.75)
+                    * Matrix.CreateTranslation(at.X - 6, at.Y - 6));
+                context.DrawGeometry(light, null, ResourceWispPickaxe);
             }
             else if (wisp.Size == ActivityWispSize.Duo)
             {
@@ -889,7 +892,7 @@ public sealed class ActivityMapCanvas : Control
             }
             else context.DrawEllipse(light, null, at, 3.5, 3.5);
             hits.Add(new Hit(at, radius + 3, $"{wisp.Rarity}{(wisp.IsResource ? " resource" : "")} will o' wisp",
-                [wisp.IsResource ? "Resource wisp · Verdant Will o' Wisp · R marker"
+                [wisp.IsResource ? "Resource wisp · Verdant Will o' Wisp · Pickaxe marker"
                     : wisp.Size == ActivityWispSize.Duo ? "Greater wisp · Duo · 2 players" : "Wisp · Solo · 1 player",
                     $"Seen {UiFormat.Ago(wisp.SeenAtUtc, scene.NowUtc)} · {(wisp.IsInView ? "In view" : "Last known position")}"], []));
         }

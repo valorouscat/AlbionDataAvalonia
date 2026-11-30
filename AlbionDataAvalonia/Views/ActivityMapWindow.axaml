@@ -173,7 +173,7 @@
                                                     <TextBlock Text="Points of interest" Margin="2,0,0,0" />
                                                 </StackPanel>
                                             </ToggleButton>
-                                            <ToggleButton Classes="UiLegend" IsChecked="{Binding ShowWisps}" IsVisible="{Binding IsLive}" ToolTip.Tip="Observed wandering wisps. The ring shows rarity; one light is solo, two lights are duo, R marks a resource wisp. Last known positions remain until cleared or the app closes.">
+                                            <ToggleButton Classes="UiLegend" IsChecked="{Binding ShowWisps}" IsVisible="{Binding IsLive}" ToolTip.Tip="Observed wandering wisps. The ring shows rarity; one light is solo, two lights are duo, a pickaxe marks a resource wisp. Last known positions remain until cleared or the app closes.">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <Ellipse Width="10" Height="10" Stroke="{DynamicResource UiMarkerOutlineBrush}" StrokeThickness="1" VerticalAlignment="Center">
                                                         <Ellipse.Fill>
@@ -210,7 +210,7 @@
                                             <WrapPanel>
                                                 <ToggleButton Theme="{StaticResource UiToggleChip}" Content="Solo · 1 player" IsChecked="{Binding ShowWispSolo}" />
                                                 <ToggleButton Theme="{StaticResource UiToggleChip}" Content="Duo · 2 players" IsChecked="{Binding ShowWispDuo}" />
-                                                <ToggleButton Theme="{StaticResource UiToggleChip}" Content="Resource · R" IsChecked="{Binding ShowWispResources}" ToolTip.Tip="Verdant Will o' Wisps, marked R on the map; independent of solo and duo" />
+                                                <ToggleButton Theme="{StaticResource UiToggleChip}" Content="Resource" IsChecked="{Binding ShowWispResources}" ToolTip.Tip="Verdant Will o' Wisps, marked with a pickaxe on the map; independent of solo and duo" />
                                             </WrapPanel>
                                         </StackPanel>
                                     </Border>
