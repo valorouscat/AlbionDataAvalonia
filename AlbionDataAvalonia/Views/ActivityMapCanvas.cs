@@ -40,6 +40,10 @@ public sealed class ActivityMapCanvas : Control
     private static ImmutablePen OutlinePen => UiPalette.Pen(MarkerOutline, 1.4);
     private static ImmutablePen WhitePen => UiPalette.Pen(UiPalette.Color("UiMapMarkerEdgeColor"), 1.6, join: PenLineJoin.Round);
     private static StreamGeometry? arrow;
+    // Compact loadout-style silhouette: diagonal haft and a broad, two-ended pick head.
+    private static readonly Geometry ResourceWispPickaxe = Geometry.Parse(
+        "M2,1 C8,1 15,8 15,14 L12,10 L9,7 L6,4 Z " +
+        "M10,4 L12,6 L4,15 L2,13 Z");
     private static readonly Dictionary<(ActivityMapMarkerKind Kind, double Radius), StreamGeometry> MarkerShapes = new();
     private const double LiveZoom = 3.5;
     private const double MinZoom = 0.5;
@@ -877,14 +881,21 @@ public sealed class ActivityMapCanvas : Control
                 ? UiPalette.Color("UiTextColor") : ActivityPalette.Enchantment((int)wisp.Rarity);
             context.DrawEllipse(UiPalette.Brush("UiMapCountColor"), UiPalette.Pen(color, 2.5), at, radius, radius);
             var light = UiPalette.Brush(color);
-            if (wisp.Size == ActivityWispSize.Duo)
+            if (wisp.IsResource)
+            {
+                using var pickaxe = context.PushTransform(Matrix.CreateScale(0.75, 0.75)
+                    * Matrix.CreateTranslation(at.X - 6, at.Y - 6));
+                context.DrawGeometry(light, null, ResourceWispPickaxe);
+            }
+            else if (wisp.Size == ActivityWispSize.Duo)
             {
                 context.DrawEllipse(light, null, new Point(at.X - 3.5, at.Y), 2.5, 2.5);
                 context.DrawEllipse(light, null, new Point(at.X + 3.5, at.Y), 2.5, 2.5);
             }
             else context.DrawEllipse(light, null, at, 3.5, 3.5);
-            hits.Add(new Hit(at, radius + 3, $"{wisp.Rarity} will o' wisp",
-                [wisp.Size == ActivityWispSize.Duo ? "Greater wisp · Duo · 2 players" : "Wisp · Solo · 1 player",
+            hits.Add(new Hit(at, radius + 3, $"{wisp.Rarity}{(wisp.IsResource ? " resource" : "")} will o' wisp",
+                [wisp.IsResource ? "Resource wisp · Verdant Will o' Wisp · Pickaxe marker"
+                    : wisp.Size == ActivityWispSize.Duo ? "Greater wisp · Duo · 2 players" : "Wisp · Solo · 1 player",
                     $"Seen {UiFormat.Ago(wisp.SeenAtUtc, scene.NowUtc)} · {(wisp.IsInView ? "In view" : "Last known position")}"], []));
         }
     }

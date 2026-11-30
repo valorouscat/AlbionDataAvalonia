@@ -145,4 +145,6 @@ public enum ActivityWispRarity { Common, Uncommon, Rare, Epic, Legendary }
 public enum ActivityWispSize { Solo, Duo }
 
 /// <summary>An observed portal wisp, retained at its last known position until clearing or app closure.</summary>
-public sealed record ActivityWisp(long Id, ActivityWispRarity Rarity, ActivityWispSize Size, double X, double Y, DateTime SeenAtUtc, bool IsInView = true);
+// Size is meaningful only for ordinary portal wisps; resource wisps have their own independent filter.
+public sealed record ActivityWisp(long Id, ActivityWispRarity Rarity, ActivityWispSize Size, double X, double Y, DateTime SeenAtUtc,
+    bool IsInView = true, bool IsResource = false);

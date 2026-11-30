@@ -85,16 +85,20 @@ public sealed partial class ActivityMapViewModel
     [ObservableProperty] private bool showWispDuo;
     partial void OnShowWispDuoChanged(bool value) => SaveWispFilters();
 
+    [ObservableProperty] private bool showWispResources;
+    partial void OnShowWispResourcesChanged(bool value) => SaveWispFilters();
+
     private void SaveWispFilters()
     {
         settings.MapWispExactRarity = ExactWispRarity;
         settings.MapWispRarities = ExactWispRarity ? 1 << (int)SelectedWispRarity.Value : 31 & ~((1 << (int)SelectedWispRarity.Value) - 1);
+        settings.MapWispShowResources = ShowWispResources;
         settings.MapWispSizes = (ShowWispSolo ? 1 : 0) | (ShowWispDuo ? 2 : 0);
         Rebuild();
     }
 
     private IReadOnlyList<ActivityWisp> ShownWisps() => !IsLive || !ShowWisps ? [] : (live.Wisps ?? [])
         .Where(x => (ExactWispRarity ? x.Rarity == SelectedWispRarity.Value : x.Rarity >= SelectedWispRarity.Value)
-            && (settings.MapWispSizes & (1 << (int)x.Size)) != 0)
+            && (x.IsResource ? ShowWispResources : (settings.MapWispSizes & (1 << (int)x.Size)) != 0))
         .OrderBy(x => x.Rarity).ToArray();
 }
