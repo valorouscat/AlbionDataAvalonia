@@ -54,3 +54,6 @@ Keep commits focused and write imperative, sentence-case messages, mirroring exi
 
 ## Configuration & Security Notes
 Do not commit personal credentials or `AppData/` dumps; sample defaults live in `DefaultAppSettings.json` and `DefaultUserSettings.json`. When adjusting logging or network capture behavior (`Logging/`, `Network/`), double-check that verbose output stays behind user-controlled settings. Document any new environment variables or installer flags in `docs/DEVELOPMENT.md` and this guide. The README is for players: keep it to installing and using the client, with screenshots in `docs/screenshots`, and put technical detail in `docs/DEVELOPMENT.md`.
+
+## Experimental Spell Log
+- Spell logging is a desktop-only consumer of shared decoded event envelopes. Keep it opt-in while the spell-log window is open; do not infer visibility, positions, damage or cooldowns from cast events. Its independent display fields, bounded in-memory retention, actor/connection/map guards, source references and live test procedure are in `docs/SPELL_LOG.md`. Ctrl+Alt+J/K are reserved for the spell overlay and its recovery.

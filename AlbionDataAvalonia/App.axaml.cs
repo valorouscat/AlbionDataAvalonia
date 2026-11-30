@@ -324,6 +324,7 @@ public partial class App : Application
             services.GetRequiredService<ActivityStreamerWindowService>().RestoreIfOpen();
             services.GetRequiredService<ActivityMapWindowService>().RestoreIfOpen();
             services.GetRequiredService<CombatMeterWindowService>().RestoreIfOpen();
+            services.GetRequiredService<SpellLogWindowService>().RestoreIfOpen();
             Log.Information("Startup initialization completed in {ElapsedMilliseconds} ms", startupStopwatch.ElapsedMilliseconds);
             _ = ReleaseStartupMemoryAsync();
         }
@@ -636,6 +637,8 @@ public static class ServiceCollectionExtensions
         collection.AddSingleton<MapDataService>();
         collection.AddSingleton<ActivityMapWindowService>();
         collection.AddSingleton<CombatMeterWindowService>();
+        collection.AddSingleton<SpellCatalog>();
+        collection.AddSingleton<SpellLogWindowService>();
         collection.AddSingleton<LegendaryDefinitionsService>();
         collection.AddSingleton<LegendaryItemTrackerService>();
         collection.AddSingleton<LegendarySaleService>();

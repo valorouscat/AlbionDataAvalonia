@@ -39,6 +39,7 @@ internal static class ActivityPacketSubscriptions
         Event<PartyOnClusterPartyJoinedEvent>(builder, EventCodes.PartyOnClusterPartyJoined, activity);
         Event<PartySetRoleFlagEvent>(builder, EventCodes.PartySetRoleFlag, activity);
         builder.AddHandler(new CombatFactionHandler(activity));
+        builder.AddHandler(new SpellLogHandler(activity));
         Event<NewLootEvent>(builder, EventCodes.NewLoot, activity);
         Event<NewLootChestEvent>(builder, EventCodes.NewLootChest, activity);
         Event<UpdateLootChestEvent>(builder, EventCodes.UpdateLootChest, activity);
@@ -151,6 +152,18 @@ internal static class ActivityPacketSubscriptions
                 or (int)OperationCodes.InventoryStack or (int)OperationCodes.InventoryAddToStacks
                 or (int)OperationCodes.InventoryDestroyItem or (int)OperationCodes.InventoryDropAll)
                 activity.ObserveInventoryRearrangement(packet);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class SpellLogHandler(ActivityTrackerService activity) : PacketHandler<EventPacket>
+    {
+        public override bool CanHandle(object packet) => packet is EventPacket value
+            && SpellLogPackets.IsCandidate(value.EventCode) && activity.SpellLog.IsEnabled;
+        protected override Task OnHandleAsync(EventPacket packet)
+        {
+            if (SpellLogPackets.IsCandidate(packet.EventCode) && activity.SpellLog.IsEnabled)
+                activity.ObserveSpell(packet);
             return Task.CompletedTask;
         }
     }
