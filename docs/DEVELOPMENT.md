@@ -418,3 +418,10 @@ Validation for this change: Debug solution build passed (existing warnings, no e
 ## Experimental spell overlay
 
 See [Spell log](SPELL_LOG.md) for event layouts, source/index provenance, bounded memory and actor/context guards, independent field preferences, patch-drift caveats and the live off-screen verification procedure. Open Activity › Spell log. Ctrl+Alt+J controls visibility; Ctrl+Alt+K switches overlay/interactive mode. The log consumes received shared envelopes only while its window is open, requires a confirmed player binding, and introduces no database migration or new upload transport.
+
+
+## Resource wisps on the live map
+
+The Seen wisps layer includes all five `MOB_UNIQUE_MISTS_PORTAL_WISP_RESOURCE*` (Verdant Will o' Wisp) identities. Their difficulty levels 0–4 in the game's `mists.xml` map to Common through Legendary, just like ordinary portal wisps. Resource wisps have an `R` center marker and an explicit resource tooltip, while their outer ring retains its rarity color. They are not labelled solo/duo and are not gatherable-resource markers.
+
+The independent Resource · R type switch defaults on within the existing Seen wisps layer; the layer's own on/off preference is preserved. Solo/duo selections do not hide resource wisps, while minimum/exact rarity applies to every type. The separate `MapWispShowResources` setting preserves old `MapWispSizes` bit meanings. Tracking, movement, remembered positions, clearing and map-epoch invalidation reuse the existing wisp path. No destination tier or exact resource contents are inferred from these generic mob identities.

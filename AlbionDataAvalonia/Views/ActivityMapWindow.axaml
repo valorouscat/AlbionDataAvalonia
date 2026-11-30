@@ -173,7 +173,7 @@
                                                     <TextBlock Text="Points of interest" Margin="2,0,0,0" />
                                                 </StackPanel>
                                             </ToggleButton>
-                                            <ToggleButton Classes="UiLegend" IsChecked="{Binding ShowWisps}" IsVisible="{Binding IsLive}" ToolTip.Tip="Observed wandering portal wisps. The ring shows rarity; one light is solo, two lights are duo. Last known positions remain until cleared or the app closes.">
+                                            <ToggleButton Classes="UiLegend" IsChecked="{Binding ShowWisps}" IsVisible="{Binding IsLive}" ToolTip.Tip="Observed wandering wisps. The ring shows rarity; one light is solo, two lights are duo, R marks a resource wisp. Last known positions remain until cleared or the app closes.">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <Ellipse Width="10" Height="10" Stroke="{DynamicResource UiMarkerOutlineBrush}" StrokeThickness="1" VerticalAlignment="Center">
                                                         <Ellipse.Fill>
@@ -202,14 +202,15 @@
                                     <Border Classes="UiCard Subtle" Padding="10" IsVisible="{Binding ShowWispFilters}">
                                         <StackPanel Spacing="8">
                                             <TextBlock Text="Seen wisps" Classes="UiSectionTitle" />
-                                            <TextBlock Text="Observed portal wisps, including remembered positions. Choose an exact rarity or include higher rarities; choose solo, duo or both." Classes="UiFine" TextWrapping="Wrap" />
+                                            <TextBlock Text="Observed wisps, including remembered positions. Choose an exact rarity or include higher rarities; solo, duo and resource wisps have independent filters." Classes="UiFine" TextWrapping="Wrap" />
                                             <TextBlock Text="Rarity" Classes="UiLabel" />
                                             <controls:OptionSlider ItemsSource="{Binding WispRarityOptions}" SelectedItem="{Binding SelectedWispRarity}" AutomationProperties.Name="Minimum wisp rarity" />
                                             <ToggleButton Theme="{StaticResource UiToggleChip}" IsChecked="{Binding ExactWispRarity}" Content="This rarity only" />
-                                            <TextBlock Text="Size" Classes="UiLabel" />
+                                            <TextBlock Text="Type" Classes="UiLabel" />
                                             <WrapPanel>
                                                 <ToggleButton Theme="{StaticResource UiToggleChip}" Content="Solo · 1 player" IsChecked="{Binding ShowWispSolo}" />
                                                 <ToggleButton Theme="{StaticResource UiToggleChip}" Content="Duo · 2 players" IsChecked="{Binding ShowWispDuo}" />
+                                                <ToggleButton Theme="{StaticResource UiToggleChip}" Content="Resource · R" IsChecked="{Binding ShowWispResources}" ToolTip.Tip="Verdant Will o' Wisps, marked R on the map; independent of solo and duo" />
                                             </WrapPanel>
                                         </StackPanel>
                                     </Border>

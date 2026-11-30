@@ -89,6 +89,7 @@ public sealed partial class ActivityMapViewModel : ObservableObject, IDisposable
         showWispSolo = (settings.MapWispSizes & 1) != 0;
         exactWispRarity = settings.MapWispExactRarity;
         showWispDuo = (settings.MapWispSizes & 2) != 0;
+        showWispResources = settings.MapWispShowResources;
         showResources = settings.MapShowResources;
         showResourceMobs = settings.MapShowResourceMobs;
         showResourceSpawns = settings.MapShowResourceSpawns;

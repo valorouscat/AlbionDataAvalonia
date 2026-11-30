@@ -74,6 +74,13 @@ public partial class UserSettings
         }
     }
 
+    private bool mapWispShowResources = true;
+    public bool MapWispShowResources
+    {
+        get => mapWispShowResources;
+        set { if (mapWispShowResources == value) return; mapWispShowResources = value; OnPropertyChanged(nameof(MapWispShowResources)); }
+    }
+
     private int mapWispSizes = 3;
     public int MapWispSizes
     {

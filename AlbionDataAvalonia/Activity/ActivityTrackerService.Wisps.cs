@@ -16,7 +16,7 @@ public sealed partial class ActivityTrackerService
         SyncWisps();
         if (ActivityWisps.Describe(actors.DescribeMob(sighting.MobIndex)?.UniqueName) is not { } kind)
             return wisps.Remove(sighting.Id);
-        wisps[sighting.Id] = new(sighting.Id, kind.Rarity, kind.Size, sighting.X, sighting.Y, at);
+        wisps[sighting.Id] = new(sighting.Id, kind.Rarity, kind.Size, sighting.X, sighting.Y, at, IsResource: kind.IsResource);
         return true;
     }
 
