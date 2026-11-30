@@ -31,6 +31,8 @@ public sealed partial class SpellLogViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool includeSelf;
     [ObservableProperty] private bool useReferenceNames;
     [ObservableProperty] private int rowLimit;
+    [ObservableProperty] private bool autoClear;
+    [ObservableProperty] private int autoClearSeconds;
     [ObservableProperty] private bool isOverlay;
     [ObservableProperty] private bool pinned;
     [ObservableProperty] private bool clickThrough;
@@ -57,7 +59,8 @@ public sealed partial class SpellLogViewModel : ObservableObject, IDisposable
         this.tracker = tracker; this.settings = settings; this.catalog = catalog; this.clipboard = clipboard;
         var p = settings.SpellLogOptions;
         ShowPlayer = p.ShowPlayer; ShowSpell = p.ShowSpell; ShowTime = p.ShowTime; ShowStatus = p.ShowStatus;
-        IncludeSelf = p.IncludeSelf; UseReferenceNames = p.UseReferenceNames; RowLimit = Math.Clamp(p.RowLimit, 5, 100);
+        IncludeSelf = p.IncludeSelf; UseReferenceNames = p.UseReferenceNames; RowLimit = Math.Clamp(p.RowLimit, 1, 100);
+        AutoClear = p.AutoClear; AutoClearSeconds = Math.Clamp(p.AutoClearSeconds, 1, 900);
         IsOverlay = p.Overlay; Pinned = p.Pinned; ClickThrough = p.ClickThrough; OverlayOpacity = Math.Clamp(p.Opacity, 20, 100);
         if (!ShowPlayer && !ShowSpell && !ShowTime && !ShowStatus) ShowSpell = true;
         timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
@@ -68,12 +71,13 @@ public sealed partial class SpellLogViewModel : ObservableObject, IDisposable
     public void Start() { tracker.SpellLog.SetPaused(false); tracker.SpellLog.SetEnabled(true); Refresh(); timer.Start(); }
     private void Tick(object? sender, EventArgs e) => Refresh();
     private static readonly string[] Saved = [nameof(ShowPlayer), nameof(ShowSpell), nameof(ShowTime), nameof(ShowStatus),
-        nameof(IncludeSelf), nameof(UseReferenceNames), nameof(RowLimit), nameof(IsOverlay), nameof(Pinned), nameof(ClickThrough), nameof(OverlayOpacity)];
+        nameof(IncludeSelf), nameof(UseReferenceNames), nameof(RowLimit), nameof(AutoClear), nameof(AutoClearSeconds), nameof(IsOverlay), nameof(Pinned), nameof(ClickThrough), nameof(OverlayOpacity)];
     private void Changed(object? sender, PropertyChangedEventArgs e)
     {
         if (loading || disposed || !Saved.Contains(e.PropertyName ?? "")) return;
         if (!ShowPlayer && !ShowSpell && !ShowTime && !ShowStatus) ShowSpell = true;
-        if (RowLimit != Math.Clamp(RowLimit, 5, 100)) { RowLimit = Math.Clamp(RowLimit, 5, 100); return; }
+        if (RowLimit != Math.Clamp(RowLimit, 1, 100)) { RowLimit = Math.Clamp(RowLimit, 1, 100); return; }
+        if (AutoClearSeconds != Math.Clamp(AutoClearSeconds, 1, 900)) { AutoClearSeconds = Math.Clamp(AutoClearSeconds, 1, 900); return; }
         if (OverlayOpacity != Math.Clamp(OverlayOpacity, 20, 100)) { OverlayOpacity = Math.Clamp(OverlayOpacity, 20, 100); return; }
         settings.SpellLogOptions = new()
         {
@@ -84,6 +88,8 @@ public sealed partial class SpellLogViewModel : ObservableObject, IDisposable
             IncludeSelf = IncludeSelf,
             UseReferenceNames = UseReferenceNames,
             RowLimit = RowLimit,
+            AutoClear = AutoClear,
+            AutoClearSeconds = AutoClearSeconds,
             Overlay = IsOverlay,
             Pinned = Pinned,
             ClickThrough = ClickThrough,
@@ -94,7 +100,7 @@ public sealed partial class SpellLogViewModel : ObservableObject, IDisposable
     public void Refresh()
     {
         if (disposed) return;
-        var snapshot = tracker.SpellLog.Snapshot(DateTime.UtcNow);
+        var snapshot = tracker.SpellLog.Snapshot(DateTime.UtcNow, AutoClear ? TimeSpan.FromSeconds(AutoClearSeconds) : null);
         IsLive = !IsPaused && tracker.SpellCaptureReady;
         Status = IsPaused ? "Paused" : tracker.SpellCaptureReady ? "Listening for casts" : "Waiting for game context";
         Diagnostics = $"Received {UiFormat.Whole(snapshot.Received)} · unsupported {UiFormat.Whole(snapshot.Unsupported)} · unbound/non-player {UiFormat.Whole(snapshot.Unbound)}";

@@ -8,6 +8,8 @@ public sealed record SpellLogPreferences
     public bool ShowStatus { get; init; }
     public bool IncludeSelf { get; init; }
     public bool UseReferenceNames { get; init; } = true;
+    public bool AutoClear { get; init; } = true;
+    public int AutoClearSeconds { get; init; } = 30;
     public int RowLimit { get; init; } = 20;
     public bool Overlay { get; init; } = true;
     public bool Pinned { get; init; } = true;

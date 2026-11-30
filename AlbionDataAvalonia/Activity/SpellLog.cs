@@ -106,14 +106,16 @@ public sealed class SpellLog
                 if (entries[index].ActorObjectId == objectId) entries[index] = entries[index] with { CorrelationEpoch = -1 };
         }
     }
-    private void Trim(DateTime now)
+    private void Trim(DateTime now, TimeSpan? maxAge = null)
     {
-        var removed = entries.RemoveAll(x => now - x.ObservedAtUtc > TimeSpan.FromMinutes(15));
+        var retention = maxAge is { } age && age > TimeSpan.Zero && age < TimeSpan.FromMinutes(15)
+            ? age : TimeSpan.FromMinutes(15);
+        var removed = entries.RemoveAll(x => now - x.ObservedAtUtc >= retention);
         if (entries.Count > Capacity) { entries.RemoveRange(0, entries.Count - Capacity); removed++; }
         if (removed > 0) version++;
     }
-    public SpellLogSnapshot Snapshot(DateTime now)
+    public SpellLogSnapshot Snapshot(DateTime now, TimeSpan? maxAge = null)
     {
-        lock (gate) { Trim(now); return new(version, entries.AsEnumerable().Reverse().ToArray(), received, unsupported, unbound); }
+        lock (gate) { Trim(now, maxAge); return new(version, entries.AsEnumerable().Reverse().ToArray(), received, unsupported, unbound); }
     }
 }
