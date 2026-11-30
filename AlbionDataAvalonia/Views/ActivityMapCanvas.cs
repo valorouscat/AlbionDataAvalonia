@@ -40,8 +40,10 @@ public sealed class ActivityMapCanvas : Control
     private static ImmutablePen OutlinePen => UiPalette.Pen(MarkerOutline, 1.4);
     private static ImmutablePen WhitePen => UiPalette.Pen(UiPalette.Color("UiMapMarkerEdgeColor"), 1.6, join: PenLineJoin.Round);
     private static StreamGeometry? arrow;
+    // Compact loadout-style silhouette: diagonal haft and a broad, two-ended pick head.
     private static readonly Geometry ResourceWispPickaxe = Geometry.Parse(
-        "M1,7 C4,1 10,0 15,4 L14,5 C9,3 5,4 1,7 Z M8,5 L10,6 L5,15 L3,14 Z");
+        "M2,1 C8,1 15,8 15,14 L12,10 L9,7 L6,4 Z " +
+        "M10,4 L12,6 L4,15 L2,13 Z");
     private static readonly Dictionary<(ActivityMapMarkerKind Kind, double Radius), StreamGeometry> MarkerShapes = new();
     private const double LiveZoom = 3.5;
     private const double MinZoom = 0.5;
