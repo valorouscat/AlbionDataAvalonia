@@ -133,6 +133,7 @@
                 <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button Classes="UiAction" Content="Combat statistics" Command="{Binding OpenCombatMeterCommand}" IsVisible="{Binding CanOpenCombatMeter}"
                             ToolTip.Tip="Damage and healing by player, group or city faction, with a separate overlay." Margin="10,0,0,4" />
+                    <Button Classes="UiAction" Content="Spell log" Command="{Binding OpenSpellLogCommand}" IsVisible="{Binding CanOpenSpellLog}" Margin="0,0,8,4" />
                     <Button Classes="UiAction" Content="{Binding StreamerWindowButtonText}" Command="{Binding ToggleStreamerWindowCommand}" IsVisible="{Binding CanOpenStreamerWindow}"
                             ToolTip.Tip="Compact window for streaming. Set it up in Settings › Streamer." Margin="10,0,0,4" />
                     <Button Classes="UiAction" Content="{Binding MapWindowButtonText}" Command="{Binding ToggleMapWindowCommand}" IsVisible="{Binding CanOpenMapWindow}"

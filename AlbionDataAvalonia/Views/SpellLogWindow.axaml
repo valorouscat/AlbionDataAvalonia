@@ -1,0 +1,71 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:AlbionDataAvalonia.ViewModels"
+        xmlns:controls="using:AlbionDataAvalonia.Views.Controls"
+        x:Class="AlbionDataAvalonia.Views.SpellLogWindow" x:DataType="vm:SpellLogViewModel"
+        Title="AFM Spell log" Icon="/Assets/logo.ico" Classes="AppPage"
+        Width="340" Height="250" MinWidth="260" MinHeight="160">
+    <!-- Compact overlay chrome matches the combat widget; an ordinary page uses the window surface. -->
+    <Window.Styles>
+        <Style Selector="Border.SpellContents"><Setter Property="Background" Value="{DynamicResource UiWindowBrush}" /></Style>
+        <Style Selector="Border.SpellContents.Overlay"><Setter Property="Background" Value="{DynamicResource UiOverlayBrush}" /></Style>
+        <Style Selector="ListBox.SpellRows"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+        <Style Selector="ListBox.SpellRows ListBoxItem"><Setter Property="Padding" Value="2,3" /><Setter Property="MinHeight" Value="0" /><Setter Property="HorizontalContentAlignment" Value="Stretch" /></Style>
+    </Window.Styles>
+    <Border x:Name="SpellContents" Classes="SpellContents" Classes.Overlay="{Binding IsOverlay}" Padding="6" CornerRadius="{DynamicResource UiRadiusCard}">
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="4">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="6" Background="Transparent" PointerPressed="Drag_PointerPressed" ToolTip.Tip="{Binding Status}">
+                    <Ellipse Classes="UiStatusDot" Classes.Ok="{Binding IsLive}" Classes.Busy="{Binding !IsLive}" />
+                    <TextBlock Classes="UiRowTitle" Text="Spells" VerticalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                    <Button Classes="UiGhost" Content="{Binding PauseGlyph}" Command="{Binding TogglePauseCommand}" ToolTip.Tip="{Binding PauseText}" AutomationProperties.Name="Pause or resume spell log" MinWidth="0" MinHeight="0" Padding="3,0" />
+                    <Button Classes="UiGhost" Content="↺" Command="{Binding ResetCommand}" AutomationProperties.Name="Clear spell log" ToolTip.Tip="Clear spell log" MinWidth="0" MinHeight="0" Padding="3,0" />
+                    <ToggleButton Theme="{StaticResource UiToggleChip}" Content="Options" IsChecked="{Binding ShowSettings, Mode=TwoWay}" MinWidth="0" MinHeight="0" Padding="3,0" />
+                </StackPanel>
+            </Grid>
+            <ScrollViewer Grid.Row="1" MaxHeight="330" IsVisible="{Binding ShowSettings}" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="8" Margin="0,2,8,4">
+                    <TextBlock Classes="UiFine" Text="{Binding ExperimentHint}" TextWrapping="Wrap" />
+                    <controls:SettingsGroup Header="Displayed fields">
+                        <controls:SettingsRow Title="Player"><ToggleSwitch IsChecked="{Binding ShowPlayer, Mode=TwoWay}" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Spell"><ToggleSwitch IsChecked="{Binding ShowSpell, Mode=TwoWay}" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Time"><ToggleSwitch IsChecked="{Binding ShowTime, Mode=TwoWay}" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Status"><ToggleSwitch IsChecked="{Binding ShowStatus, Mode=TwoWay}" /></controls:SettingsRow>
+                    </controls:SettingsGroup>
+                    <controls:SettingsGroup Header="Log">
+                        <controls:SettingsRow Title="Include my spells"><ToggleSwitch IsChecked="{Binding IncludeSelf, Mode=TwoWay}" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Reference spell names" Hint="Turn off to show only network spell IDs when checking a new patch."><ToggleSwitch IsChecked="{Binding UseReferenceNames, Mode=TwoWay}" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Visible rows"><NumericUpDown Value="{Binding RowLimit, Mode=TwoWay}" Minimum="5" Maximum="100" FormatString="0" Width="90" /></controls:SettingsRow>
+                    </controls:SettingsGroup>
+                    <controls:SettingsGroup Header="Overlay">
+                        <controls:SettingsRow Title="Overlay mode"><ToggleSwitch IsChecked="{Binding IsOverlay, Mode=TwoWay}" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Always on top"><ToggleSwitch IsChecked="{Binding Pinned, Mode=TwoWay}" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Opacity"><controls:ScrollSafeSlider Value="{Binding OverlayOpacity, Mode=TwoWay}" Minimum="20" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="150" AutomationProperties.Name="Spell overlay opacity" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Pass clicks through" Hint="Close Options to lock. Ctrl+Alt+K restores interaction."><ToggleSwitch IsChecked="{Binding ClickThrough, Mode=TwoWay}" IsEnabled="{Binding SupportsClickThrough}" /></controls:SettingsRow>
+                    </controls:SettingsGroup>
+                    <TextBlock Classes="UiFine" Text="{Binding ShortcutsHelp}" TextWrapping="Wrap" />
+                    <TextBlock Classes="UiFine" Text="{Binding Diagnostics}" TextWrapping="Wrap" />
+                    <TextBlock Classes="UiFine" Text="Memory only: up to 1,000 entries / 15 minutes. Capture restart and zone change clear this log. No positions or off-screen visibility are inferred." TextWrapping="Wrap" />
+                    <Button Classes="UiAction" Content="Copy displayed log" Command="{Binding CopyCommand}" />
+                    <TextBlock Classes="UiFine" Text="{Binding CopyStatus}" />
+                </StackPanel>
+            </ScrollViewer>
+            <Grid Grid.Row="2">
+                <ListBox Classes="SpellRows" ItemsSource="{Binding Rows}" IsVisible="{Binding HasRows}" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Observed player spells">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SpellLogDisplayRow">
+                            <TextBlock Classes="UiLabel" Text="{Binding Text}" ToolTip.Tip="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock Classes="UiFine" Text="{Binding Status}" IsVisible="{Binding !HasRows}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+            <Grid Grid.Row="3" ColumnDefinitions="*,12">
+                <TextBlock Classes="UiWarning" Text="{Binding OverlayError}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding OverlayError}" />
+                <Border Grid.Column="1" Height="10" Width="12" Background="Transparent" Cursor="SizeWestEast" PointerPressed="Resize_PointerPressed"><TextBlock Classes="UiFine" Text="◢" /></Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

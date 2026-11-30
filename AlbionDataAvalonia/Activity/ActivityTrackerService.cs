@@ -291,6 +291,7 @@ public sealed partial class ActivityTrackerService : IDisposable
                     ResolvePendingTerminals(mob.ObjectId.Value, at);
                     break;
                 case LeaveEvent leave:
+                    SpellLog.ForgetActor(leave.userObjectId);
                     combatFlags.Remove(leave.userObjectId);
                     LeaveResourceMob(leave.userObjectId);
                     LeaveWisp(leave.userObjectId);

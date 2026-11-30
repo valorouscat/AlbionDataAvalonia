@@ -163,6 +163,10 @@ internal sealed class ActivityActorContext(PartyTrackerService party, MobsServic
     public bool HasLifetime(long objectId, Guid lifetime) => entities.TryGetValue(objectId, out var entity)
         && (lifetime == Guid.Empty || entity.Lifetime == lifetime);
 
+    // A post-Leave ID without a fresh player baseline cannot identify a new caster safely.
+    public bool CanAttributeSpell(long objectId, DateTime capturedAt) => entities.TryGetValue(objectId, out var entity)
+        && entity.Kind == ActivityActorKind.Player && (entity.LeftAt is null || capturedAt <= entity.LeftAt);
+
     public void Leave(long objectId, DateTime at)
     {
         if (entities.TryGetValue(objectId, out var value)) entities[objectId] = value with { LeftAt = at };

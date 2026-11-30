@@ -61,7 +61,7 @@ public partial class ActivityViewModel : ViewModelBase, IDisposable
     public ActivityViewModel(ActivityTrackerService tracker, ActivityPersistence persistence, CsvExportService csvExportService,
         ActivityItemValuationService? valuations = null, PartyTrackerService? partyTracker = null,
         ActivityStreamerWindowService? streamerWindow = null, ActivityMapWindowService? mapWindow = null,
-        IDialogService? dialogs = null, IFileDialogService? files = null, CombatMeterWindowService? combatMeterWindow = null)
+        IDialogService? dialogs = null, IFileDialogService? files = null, CombatMeterWindowService? combatMeterWindow = null, SpellLogWindowService? spellLogWindow = null)
         : this(tracker, persistence, valuations, mapWindow, dialogs, new ActivityLootExport(persistence, csvExportService, files))
     {
         tracker.Changed += OnActivityChanged;
@@ -71,6 +71,7 @@ public partial class ActivityViewModel : ViewModelBase, IDisposable
         AttachStreamerWindow(streamerWindow);
         AttachMapWindow(mapWindow);
         CombatMeterWindow = combatMeterWindow;
+        SpellLogWindow = spellLogWindow;
         UpdateStatus();
     }
 
@@ -94,6 +95,9 @@ public partial class ActivityViewModel : ViewModelBase, IDisposable
 
     public ActivityFilterState Filters { get; } = new();
     private CombatMeterWindowService? CombatMeterWindow { get; }
+    private SpellLogWindowService? SpellLogWindow { get; }
+    public bool CanOpenSpellLog => SpellLogWindow is not null;
+    [RelayCommand] private void OpenSpellLog() => SpellLogWindow?.Show();
     public bool CanOpenCombatMeter => CombatMeterWindow is not null;
     [RelayCommand] private void OpenCombatMeter() => CombatMeterWindow?.Show();
     public ActivityLootExport Export { get; }

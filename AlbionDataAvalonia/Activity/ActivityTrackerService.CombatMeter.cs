@@ -26,6 +26,7 @@ public sealed partial class ActivityTrackerService
         if (combatOwner != owner) localCombatFlag = null;
         combatOwner = owner;
         combatFlags.Clear();
+        SpellLog.Clear();
         CombatMeter.SetOwner(owner, at);
         var connection = ActorConnection(packet.ConnectionId, packet.MessageIdentity);
         foreach (var entry in pendingCombatFlags)
@@ -79,6 +80,7 @@ public sealed partial class ActivityTrackerService
 
     private void SuspendCombatFaction()
     {
+        SpellLog.Clear();
         localCombatFlag = null;
         combatFlags.Clear();
         pendingCombatFlags.Clear();
