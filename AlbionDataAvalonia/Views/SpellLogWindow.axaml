@@ -37,7 +37,9 @@
                     <controls:SettingsGroup Header="Log">
                         <controls:SettingsRow Title="Include my spells"><ToggleSwitch IsChecked="{Binding IncludeSelf, Mode=TwoWay}" /></controls:SettingsRow>
                         <controls:SettingsRow Title="Reference spell names" Hint="Turn off to show only network spell IDs when checking a new patch."><ToggleSwitch IsChecked="{Binding UseReferenceNames, Mode=TwoWay}" /></controls:SettingsRow>
-                        <controls:SettingsRow Title="Visible rows"><NumericUpDown Value="{Binding RowLimit, Mode=TwoWay}" Minimum="5" Maximum="100" FormatString="0" Width="90" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Maximum rows"><NumericUpDown Value="{Binding RowLimit, Mode=TwoWay}" Minimum="1" Maximum="100" Increment="1" ClipValueToMinMax="True" AllowSpin="True" ParsingNumberStyle="Integer" FormatString="0" Width="120" AutomationProperties.Name="Maximum spell log rows" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Auto-clear old spells"><ToggleSwitch IsChecked="{Binding AutoClear, Mode=TwoWay}" /></controls:SettingsRow>
+                        <controls:SettingsRow Title="Keep spells (seconds)"><NumericUpDown Value="{Binding AutoClearSeconds, Mode=TwoWay}" Minimum="1" Maximum="900" Increment="1" ClipValueToMinMax="True" ParsingNumberStyle="Integer" FormatString="0" Width="120" IsEnabled="{Binding AutoClear}" AutomationProperties.Name="Spell log retention in seconds" ToolTip.Tip="Remove each spell after this time since its last update, including while paused." /></controls:SettingsRow>
                     </controls:SettingsGroup>
                     <controls:SettingsGroup Header="Overlay">
                         <controls:SettingsRow Title="Overlay mode"><ToggleSwitch IsChecked="{Binding IsOverlay, Mode=TwoWay}" /></controls:SettingsRow>
