@@ -565,16 +565,23 @@ public sealed class ActivityMapCanvas : Control
             var at = anchor;
             using var opacity = context.PushOpacity(scene.ResourceIconOpacity * (mob.IsInView ? 1 : 0.55));
             using var transform = context.PushTransform(ResourceIconTransform(at, scene.ResourceIconScale));
-            ResourceMapGlyph.Draw(context, at, mob.Family, mob.Tier, mob.Enchantment, true, false);
+            var aspect = ActivityResourceMobs.IsAspect(mob.MobUniqueName);
+            ResourceMapGlyph.Draw(context, at, mob.Family, mob.Tier, mob.Enchantment, true, false, aspect);
             var notes = new List<string> { $"Seen {UiFormat.Ago(mob.SeenAtUtc, scene.NowUtc)}",
                 mob.IsInView ? "In view · Kill it, then gather from it" : "Out of view · Last known position, remembered until cleared or the app closes" };
-            if (mob.Family == "Hide")
+            if (aspect)
+            {
+                notes.Add("Resource aspect · A badge");
+                if (ActivityResourceMobs.MaximumCharges(mob.MobUniqueName) is { } capacity)
+                    notes.Add($"Gathering capacity: up to {UiFormat.Count(capacity, "gather")}; current charges and final yield unknown");
+            }
+            if (mob.Family == "Hide" && !aspect)
             {
                 if (ActivityResourceMobs.MaximumCharges(mob.MobUniqueName) is { } maximum)
                     notes.Add($"Skinning capacity: up to {UiFormat.Count(maximum, "gather")}");
                 notes.Add("Current charges unknown while alive; gathering bonuses change the final hide yield");
             }
-            AddResourceHit(new Hit(at, 9, $"{ResourceLabel(mob.Family, mob.Tier, mob.Enchantment)} mob",
+            AddResourceHit(new Hit(at, 9, $"{ResourceLabel(mob.Family, mob.Tier, mob.Enchantment)} {(aspect ? "resource aspect" : "mob")}",
                 notes,
                 [new ItemRow(mob.MobUniqueName, 1, mob.MobName, "", Mob: true), new ItemRow(mob.ItemUniqueName, 1, ResourceLabel(mob.Family, mob.Tier, mob.Enchantment), "")]), scene);
         }

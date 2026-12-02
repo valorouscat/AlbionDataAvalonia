@@ -14,7 +14,7 @@ internal static class ResourceMapGlyph
     public const double OuterHalfSize = HalfWidth + 2;
 
     public static void Draw(DrawingContext context, Point at, string family, int tier, int? enchantment,
-        bool mob, bool possible)
+        bool mob, bool possible, bool aspect = false)
     {
         var box = new Rect(at.X - HalfWidth, at.Y - HalfHeight, Width, Height);
         var digit = UiPalette.Color("UiMapResourceEdgeColor");
@@ -41,6 +41,15 @@ internal static class ResourceMapGlyph
         enchantText.Draw(context, new Point(enchantBox.Center.X - enchantText.Width / 2, enchantBox.Center.Y - enchantText.Height / 2));
 
         if (!mob) return;
+        if (aspect)
+        {
+            // A larger letter replaces the ordinary mob diamond, without covering tier/enchantment.
+            var badge = new Rect(box.Left + 1, box.Top + 1, 10, 12);
+            context.DrawRectangle(UiPalette.Brush(UiPalette.Color("UiMapResourceInkColor")), UiPalette.Pen(plate, 1), badge, 2, 2);
+            var label = ChartDrawing.Text("A", 10, plate, FontWeight.SemiBold);
+            label.Draw(context, new Point(badge.Center.X - label.Width / 2, badge.Center.Y - label.Height / 2));
+            return;
+        }
         // The mob diamond sits beside the silhouette, leaving both numeric badges unobstructed.
         var centre = new Point(box.Left + 4, box.Top + 14);
         var diamond = new StreamGeometry();

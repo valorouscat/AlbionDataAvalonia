@@ -31,6 +31,11 @@ internal static partial class ActivityResourceMobs
     public static int? MaximumCharges(string? uniqueName) =>
         !string.IsNullOrWhiteSpace(uniqueName) && Catalog.TryGetValue(uniqueName, out var resource) ? resource.MaximumCharges : null;
 
+    /// <summary>Mini-guardians are resource aspects, including their Roads variants; full guardians are distinct.</summary>
+    public static bool IsAspect(string? uniqueName) =>
+        !string.IsNullOrWhiteSpace(uniqueName) && Catalog.ContainsKey(uniqueName)
+        && uniqueName.Contains("_MOB_MINIGUARDIAN_", StringComparison.OrdinalIgnoreCase);
+
     public static ResourceMobSighting? ReadNew(IReadOnlyDictionary<byte, object> parameters)
     {
         if (Number(parameters, 0) is not { } id || id <= 0 || Number(parameters, 1) is not { } index || index is < 0 or > int.MaxValue
