@@ -14,7 +14,7 @@ internal static class ResourceMapGlyph
     public const double OuterHalfSize = HalfWidth + 2;
 
     public static void Draw(DrawingContext context, Point at, string family, int tier, int? enchantment,
-        bool mob, bool possible)
+        bool mob, bool possible, bool aspect = false)
     {
         var box = new Rect(at.X - HalfWidth, at.Y - HalfHeight, Width, Height);
         var digit = UiPalette.Color("UiMapResourceEdgeColor");
@@ -22,7 +22,15 @@ internal static class ResourceMapGlyph
         var plate = UiPalette.Color("UiMapResourcePlateColor");
         var neutral = UiPalette.Blend(plate, muted, 0.22);
         context.DrawRectangle(UiPalette.Brush(plate), UiPalette.Pen(digit, 2), box, 4, 4);
-        ResourceMapSymbol.Draw(context, new Rect(at.X - 8, box.Y + 2, 16, 16), family);
+        if (mob)
+            context.DrawRectangle(null, UiPalette.Pen(muted, 1), box, 4, 4);
+        if (mob && aspect)
+        {
+            using (context.PushOpacity(0.8))
+                ResourceMapSymbol.Draw(context, new Rect(at.X - 12, box.Y + 1, 16, 16), family);
+            ResourceMapSymbol.Draw(context, new Rect(at.X - 4, box.Y + 5, 16, 16), family);
+        }
+        else ResourceMapSymbol.Draw(context, new Rect(at.X - 8, box.Y + 2, 16, 16), family);
 
         var tierBox = new Rect(at.X - 12, box.Y + 20, 10, 12);
         var enchantBox = new Rect(at.X - 1, box.Y + 20, 13, 12);
@@ -40,18 +48,5 @@ internal static class ResourceMapGlyph
             knownEnchantment && level > 0 ? digit : muted, FontWeight.SemiBold);
         enchantText.Draw(context, new Point(enchantBox.Center.X - enchantText.Width / 2, enchantBox.Center.Y - enchantText.Height / 2));
 
-        if (!mob) return;
-        // The mob diamond sits beside the silhouette, leaving both numeric badges unobstructed.
-        var centre = new Point(box.Left + 4, box.Top + 14);
-        var diamond = new StreamGeometry();
-        using (var path = diamond.Open())
-        {
-            path.BeginFigure(new Point(centre.X, centre.Y - 2.5), true);
-            path.LineTo(new Point(centre.X + 2.5, centre.Y));
-            path.LineTo(new Point(centre.X, centre.Y + 2.5));
-            path.LineTo(new Point(centre.X - 2.5, centre.Y));
-            path.EndFigure(true);
-        }
-        context.DrawGeometry(UiPalette.Brush(plate), UiPalette.Pen(UiPalette.Color("UiMapResourceInkColor"), 1), diamond);
     }
 }
