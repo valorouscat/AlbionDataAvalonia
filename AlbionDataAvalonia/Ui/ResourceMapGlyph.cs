@@ -22,7 +22,15 @@ internal static class ResourceMapGlyph
         var plate = UiPalette.Color("UiMapResourcePlateColor");
         var neutral = UiPalette.Blend(plate, muted, 0.22);
         context.DrawRectangle(UiPalette.Brush(plate), UiPalette.Pen(digit, 2), box, 4, 4);
-        ResourceMapSymbol.Draw(context, new Rect(at.X - 8, box.Y + 2, 16, 16), family);
+        if (mob)
+            context.DrawRectangle(null, UiPalette.Pen(muted, 1), box, 4, 4);
+        if (mob && aspect)
+        {
+            using (context.PushOpacity(0.8))
+                ResourceMapSymbol.Draw(context, new Rect(at.X - 12, box.Y + 1, 16, 16), family);
+            ResourceMapSymbol.Draw(context, new Rect(at.X - 4, box.Y + 5, 16, 16), family);
+        }
+        else ResourceMapSymbol.Draw(context, new Rect(at.X - 8, box.Y + 2, 16, 16), family);
 
         var tierBox = new Rect(at.X - 12, box.Y + 20, 10, 12);
         var enchantBox = new Rect(at.X - 1, box.Y + 20, 13, 12);
@@ -40,28 +48,5 @@ internal static class ResourceMapGlyph
             knownEnchantment && level > 0 ? digit : muted, FontWeight.SemiBold);
         enchantText.Draw(context, new Point(enchantBox.Center.X - enchantText.Width / 2, enchantBox.Center.Y - enchantText.Height / 2));
 
-        if (!mob) return;
-        // Kind markers share the resource plate palette and leave both numeric badges clear.
-        var badge = new Rect(box.Left + 1, box.Top + 1, 10, 12);
-        var ink = UiPalette.Brush(UiPalette.Color("UiMapResourceInkColor"));
-        if (aspect)
-        {
-            context.DrawRectangle(ink, UiPalette.Pen(plate, 1), badge, 2, 2);
-            var label = ChartDrawing.Text("A", 10, plate, FontWeight.SemiBold);
-            label.Draw(context, new Point(badge.Center.X - label.Width / 2, badge.Center.Y - label.Height / 2));
-            return;
-        }
-        context.DrawRectangle(UiPalette.Brush(plate), UiPalette.Pen(muted, 0.8), badge, 2, 2);
-        var diamond = new StreamGeometry();
-        using (var path = diamond.Open())
-        {
-            var centre = badge.Center;
-            path.BeginFigure(new Point(centre.X, centre.Y - 3.5), false);
-            path.LineTo(new Point(centre.X + 2.5, centre.Y));
-            path.LineTo(new Point(centre.X, centre.Y + 3.5));
-            path.LineTo(new Point(centre.X - 2.5, centre.Y));
-            path.EndFigure(true);
-        }
-        context.DrawGeometry(null, UiPalette.Pen(muted, 1.2, join: PenLineJoin.Round), diamond);
     }
 }

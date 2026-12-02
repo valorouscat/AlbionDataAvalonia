@@ -36,9 +36,14 @@ internal static class ResourceMapSymbol
     ];
     private static readonly Layer[] Ore =
     [
-        Shape("UiResourceOreColor", "M0,11 L2,5 L7,2 L12,3 L16,10 L13,15 L4,15 Z"),
-        Shape("UiMapOreFacetColor", "M4,8 L7,5 L9,8 L6,11 Z M10,9 L12,6 L14,10 L12,12 Z"),
-        Shape("UiMapOreGlintColor", "M4,8 L7,5 L6,8 L6,11 Z M10,9 L12,6 L12,10 Z")
+        Shape("UiMapOreFacetColor", "M3,7 L5,1 L10,0 L13,5 L11,10 L6,11 Z"),
+        Shape("UiResourceOreColor", "M5,1 L10,0 L9,5 L3,7 Z"),
+        Shape("UiMapOreGlintColor", "M5,1 L7,1 L5,6 L3,7 Z"),
+        Shape("UiResourceOreColor", "M0,10 L4,6 L9,7 L11,12 L7,16 L1,14 Z"),
+        Shape("UiMapOreFacetColor", "M4,10 L9,7 L11,12 L7,16 L4,14 Z"),
+        Shape("UiMapOreGlintColor", "M0,10 L4,6 L6,7 L3,11 Z"),
+        Shape("UiMapOreFacetColor", "M10,10 L13,7 L16,9 L16,13 L12,15 L10,13 Z"),
+        Shape("UiResourceOreColor", "M10,10 L13,7 L16,9 L13,11 Z")
     ];
 
     public static void Draw(DrawingContext context, Rect box, string family)

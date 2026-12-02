@@ -571,7 +571,7 @@ public sealed class ActivityMapCanvas : Control
                 mob.IsInView ? "In view · Kill it, then gather from it" : "Out of view · Last known position, remembered until cleared or the app closes" };
             if (aspect)
             {
-                notes.Add("Resource aspect · A badge");
+                notes.Add("Resource aspect · Double resource silhouette");
                 if (ActivityResourceMobs.MaximumCharges(mob.MobUniqueName) is { } capacity)
                     notes.Add($"Gathering capacity: up to {UiFormat.Count(capacity, "gather")}; current charges and final yield unknown");
             }
