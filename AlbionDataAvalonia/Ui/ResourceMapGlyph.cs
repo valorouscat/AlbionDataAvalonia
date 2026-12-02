@@ -13,9 +13,6 @@ internal static class ResourceMapGlyph
     public const double HalfHeight = Height / 2;
     public const double OuterHalfSize = HalfWidth + 2;
 
-    private static readonly Geometry MobSkull = Geometry.Parse(
-        "M4,1 C1.5,1 0,2.7 0,5 L0,6.5 L2,7.5 L2,10 L6,10 L6,7.5 L8,6.5 L8,5 C8,2.7 6.5,1 4,1 Z");
-
     public static void Draw(DrawingContext context, Point at, string family, int tier, int? enchantment,
         bool mob, bool possible, bool aspect = false)
     {
@@ -44,19 +41,27 @@ internal static class ResourceMapGlyph
         enchantText.Draw(context, new Point(enchantBox.Center.X - enchantText.Width / 2, enchantBox.Center.Y - enchantText.Height / 2));
 
         if (!mob) return;
-        // Both mob kinds use a high-contrast badge beside the silhouette, clear of the numeric badges.
+        // Kind markers share the resource plate palette and leave both numeric badges clear.
         var badge = new Rect(box.Left + 1, box.Top + 1, 10, 12);
         var ink = UiPalette.Brush(UiPalette.Color("UiMapResourceInkColor"));
-        context.DrawRectangle(ink, UiPalette.Pen(plate, 1), badge, 2, 2);
         if (aspect)
         {
+            context.DrawRectangle(ink, UiPalette.Pen(plate, 1), badge, 2, 2);
             var label = ChartDrawing.Text("A", 10, plate, FontWeight.SemiBold);
             label.Draw(context, new Point(badge.Center.X - label.Width / 2, badge.Center.Y - label.Height / 2));
             return;
         }
-        using var skull = context.PushTransform(Matrix.CreateTranslation(badge.X + 1, badge.Y + 1));
-        context.DrawGeometry(UiPalette.Brush(plate), null, MobSkull);
-        context.DrawEllipse(ink, null, new Point(2, 5), 1.1, 1.2);
-        context.DrawEllipse(ink, null, new Point(6, 5), 1.1, 1.2);
+        context.DrawRectangle(UiPalette.Brush(plate), UiPalette.Pen(muted, 0.8), badge, 2, 2);
+        var diamond = new StreamGeometry();
+        using (var path = diamond.Open())
+        {
+            var centre = badge.Center;
+            path.BeginFigure(new Point(centre.X, centre.Y - 3.5), false);
+            path.LineTo(new Point(centre.X + 2.5, centre.Y));
+            path.LineTo(new Point(centre.X, centre.Y + 3.5));
+            path.LineTo(new Point(centre.X - 2.5, centre.Y));
+            path.EndFigure(true);
+        }
+        context.DrawGeometry(null, UiPalette.Pen(muted, 1.2, join: PenLineJoin.Round), diamond);
     }
 }
